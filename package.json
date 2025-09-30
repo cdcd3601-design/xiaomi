@@ -1,0 +1,12 @@
+{
+  "name": "xiaomi-restaurant-system",
+  "version": "1.0.0",
+  "description": "Xiaomi Restaurant Management System with Cross-Device Sync",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "echo Build complete"
+  },
+  "keywords": ["restaurant", "management", "xiaomi"],
+  "author": "Xiaomi Team"
+}

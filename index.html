@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小米吃大米</title>
+    <link rel="stylesheet" href="styles.css?v=2">
+    
+    <!-- Supabase JS SDK -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    
+    <!-- 配置文件 -->
+    <script src="js/config.js"></script>
+    
+    <!-- 数据库操作类 -->
+    <script src="js/database.js"></script>
+    
+    <!-- 跨设备数据同步管理器 -->
+    <script src="js/sync-manager.js"></script>
+    
+    <!-- 云端应用逻辑 -->
+    <script src="js/app-cloud.js"></script>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="login-container" class="container">
+        <h1>今天如何？</h1>
+        
+        <!-- 登录表单 -->
+        <div id="login-form" class="auth-form">
+            <h2>登录</h2>
+            <div class="form-group">
+                <label for="login-username">用户名</label>
+                <input type="text" id="login-username" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label for="login-password">密码</label>
+                <input type="password" id="login-password" placeholder="请输入密码">
+            </div>
+            <div class="form-group">
+                <label for="login-role">用户角色</label>
+                <select id="login-role">
+                    <option value="chef">厨师</option>
+                    <option value="customer">顾客</option>
+                </select>
+            </div>
+            <div class="form-group remember-me">
+                <input type="checkbox" id="remember-me">
+                <label for="remember-me">记住账号密码</label>
+            </div>
+            <button id="login-btn" class="btn primary">登录</button>
+            <button id="switch-to-register" class="btn secondary">注册新账号</button>
+        </div>
+        
+        <!-- 注册表单 -->
+        <div id="register-form" class="auth-form hidden">
+            <h2>注册</h2>
+            <div class="form-group">
+                <label for="register-username">用户名</label>
+                <input type="text" id="register-username" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label for="register-password">密码</label>
+                <input type="password" id="register-password" placeholder="请输入密码">
+            </div>
+            <div class="form-group">
+                <label for="register-confirm-password">确认密码</label>
+                <input type="password" id="register-confirm-password" placeholder="请再次输入密码">
+            </div>
+            <div class="form-group">
+                <label for="register-role">用户角色</label>
+                <select id="register-role">
+                    <option value="chef">厨师</option>
+                    <option value="customer">顾客</option>
+                </select>
+            </div>
+            <button id="register-btn" class="btn primary">注册</button>
+            <button id="switch-to-login" class="btn secondary">已有账号，去登录</button>
+        </div>
+        
+        <div id="auth-error" class="error-message"></div>
+    </div>
+
+    <!-- 厨师页面 -->
+    <div id="chef-container" class="container hidden">
+        <header>
+            <h1 data-text="今天开心吗？">今天开心吗？</h1>
+            <div class="user-info">
+                <span id="chef-name"></span>
+                <span id="chef-balance"></span>
+                <button id="chef-logout" class="btn logout">退出登录</button>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="dishes">菜品管理</button>
+            <button class="tab-btn" data-tab="transactions">交易记录</button>
+            <button class="tab-btn" data-tab="issue-coins">发放虚拟币</button>
+            <button class="tab-btn" data-tab="sessions">会话管理</button>
+        </div>
+        
+        <!-- 菜品管理 -->
+        <div id="dishes-tab" class="tab-content active">
+            <div class="add-dish-form">
+                <h3>添加新菜品</h3>
+                <div class="form-group">
+                    <label for="dish-name">菜品名称</label>
+                    <input type="text" id="dish-name" placeholder="请输入菜品名称">
+                </div>
+                <div class="form-group">
+                    <label for="dish-price">价格（虚拟币）</label>
+                    <input type="number" id="dish-price" placeholder="请输入价格">
+                </div>
+                <div class="form-group">
+                    <label for="dish-category">类别</label>
+                    <select id="dish-category">
+                        <option value="主食">主食</option>
+                        <option value="菜品">菜品</option>
+                        <option value="小吃">小吃</option>
+                        <option value="饮料">饮料</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dish-description">菜品描述</label>
+                    <textarea id="dish-description" placeholder="请输入菜品描述" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="dish-image">上传图片</label>
+                    <input type="file" id="dish-image" accept="image/*">
+                </div>
+                <button id="add-dish-btn" class="btn primary">添加菜品</button>
+            </div>
+            
+            <div class="dishes-list">
+                <h3>我的菜品</h3>
+                <div id="dishes-container"></div>
+            </div>
+        </div>
+        
+        <!-- 交易记录 -->
+        <div id="transactions-tab" class="tab-content hidden">
+            <h3>交易记录</h3>
+            <div id="transactions-container"></div>
+        </div>
+        
+        <!-- 发放虚拟币 -->
+        <div id="issue-coins-tab" class="tab-content hidden">
+            <h3>发放虚拟币</h3>
+            <div class="form-group">
+                <label for="customer-id">顾客ID/用户名</label>
+                <input type="text" id="customer-id" placeholder="请输入顾客ID或用户名">
+            </div>
+            <div class="form-group">
+                <label for="coin-amount">发放金额</label>
+                <input type="number" id="coin-amount" placeholder="请输入金额">
+            </div>
+            <button id="issue-coins-btn" class="btn primary">发放</button>
+            <div id="issue-result" class="message"></div>
+        </div>
+        
+        <!-- 会话管理 -->
+        <div id="sessions-tab" class="tab-content hidden">
+            <h3>活跃会话</h3>
+            <p>以下是当前所有登录用户的活跃会话</p>
+            <div id="sessions-container" class="sessions-list"></div>
+        </div>
+    </div>
+
+    <!-- 顾客页面 -->
+    <div id="customer-container" class="container hidden">
+        <header>
+            <h1 data-text="想吃什么？">想吃什么？</h1>
+            <div class="user-info">
+                <span id="customer-name"></span>
+                <span id="customer-balance"></span>
+                <button id="customer-logout" class="btn logout">退出登录</button>
+            </div>
+        </header>
+        
+        <!-- 筛选和排序选项 -->
+        <div class="filter-options">
+            <div>
+                <label for="category-filter">类别：</label>
+                <select id="category-filter">
+                    <option value="all">全部</option>
+                    <option value="主食">主食</option>
+                    <option value="菜品">菜品</option>
+                    <option value="小吃">小吃</option>
+                    <option value="饮料">饮料</option>
+                </select>
+            </div>
+            <div>
+                <label for="sort-options">排序：</label>
+                <select id="sort-options">
+                    <option value="time">时间排序</option>
+                    <option value="price-asc">价格从低到高</option>
+                    <option value="price-desc">价格从高到低</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- 菜品网格 -->
+        <div class="dishes-grid"></div>
+        
+        <!-- 订单历史 -->
+        <div id="customer-orders-container">
+            <h3>订单历史</h3>
+            <div id="orders-list"></div>
+        </div>
+    </div>
+
+    <!-- 购买成功弹窗 -->
+    <div id="purchase-success-modal" class="hidden">
+        <div class="modal-content">
+            <h2>购买成功！</h2>
+            <p id="purchase-details">您的订单已成功提交，请耐心等待制作。</p>
+            <button id="close-modal" class="btn primary">确定</button>
+        </div>
+    </div>
+
+    <!-- 云端版本的应用逻辑 -->
+    <script src="js/app-cloud.js"></script>
+    
+    <!-- 简化的初始化脚本 -->
+    <script>
+        console.log('🚀 页面脚本开始加载...');
+        
+        // 确保数据库初始化后再初始化应用
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('✅ 页面加载完成，等待数据库初始化...');
+            
+            // 等待数据库和app-cloud.js加载完成
+            setTimeout(() => {
+                if (window.db && window.AppData) {
+                    console.log('📊 数据库已就绪，开始初始化应用');
+                    // 数据库已就绪，app-cloud.js会处理所有事件绑定
+                } else {
+                    console.error('❌ 数据库或应用模块未加载');
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
